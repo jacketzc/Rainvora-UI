@@ -1,0 +1,23 @@
+.dbtree .branch small{margin-left:auto;color:var(--low);font-size:10.5px}
+.dbtree .indent[data-a^=dbschema]{gap:5px}
+.dbtools>.segment{flex:none;border:none;padding:0;gap:1px;background:var(--hover);border-radius:6px}
+.dbtools>.segment button{padding:0 12px}
+.dbtools>.segment .on{box-shadow:inset 0 0 0 1px var(--stroke)}
+.dbtools>b{margin-inline:4px}
+.dbtools>.ico{flex-shrink:0}
+.dbarea .result .dbdeleted td{color:var(--red);text-decoration:line-through}
+.dbarea .result .dbdeleted td:first-child{text-decoration:none}
+.dbcode,.inspect pre{user-select:text;cursor:text;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.dbcode{padding:20px 24px;font:13px/1.8 var(--mono);color:var(--title)}
+.dbody .dbcode{padding:8px 0}
+.inspect button[data-a=fullddl]{margin-bottom:6px}
+.dbdesign{padding:0 20px 24px}
+.dbdesign .between{margin:20px 0 10px}
+.dbdesign table{min-width:490px}
+.dbdesign td:first-child{width:32%}
+.dbdesign td:last-child{width:46px;text-align:right}
+.dbdesign td input:not([type=checkbox]),.dbdesign select{width:100%;padding:5px 8px!important}
+.dbdesign td input[readonly]{color:var(--sub)}
+.dbdesign td input:not([type=checkbox]):not(:focus):not(:hover),.dbdesign select:not(:focus):not(:hover){background:transparent;border-color:var(--stroke)}
+.dbdesign td:nth-child(2){width:26%}
+.dbdesign .info{margin-top:14px}

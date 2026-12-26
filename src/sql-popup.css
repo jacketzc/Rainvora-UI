@@ -1,0 +1,15 @@
+.sql-completion{position:absolute;display:flex;flex-direction:column;overflow:hidden;background:var(--frame);border:1px solid var(--rim);border-radius:8px;box-shadow:var(--shadow)}
+.sql-hints{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;min-height:0;padding:4px}
+.sql-hints [role=option]{height:28px;display:flex;gap:9px;align-items:center;padding:0 9px;border-radius:4px;cursor:pointer;font:13px var(--mono);letter-spacing:0}
+.sql-hints [role=option]:hover{background:var(--hover)}
+.sql-hints [aria-selected=true]{background:var(--sel);color:var(--title)}
+.sql-hints [aria-selected=true]:hover{background:var(--sel)}
+.sql-hints [role=option] b{color:var(--acc)}
+.sql-hints [role=option] .i{color:var(--violet)}
+.sql-hints [data-kind=字段] .i{color:var(--teal)}
+.sql-hints :is([data-kind=函数],[data-kind=运算符]) .i{color:var(--amber)}
+.sql-hints [data-kind=关键字] .i{color:var(--acc)}
+.sql-hints small,.sql-hint-foot{font:11.5px var(--sans);color:var(--sub)}
+.sql-hints small{margin-left:auto;max-width:52%}
+.sql-hint-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;height:26px;padding:0 12px;background:var(--field);border-top:1px solid var(--stroke);white-space:nowrap}
+.sql-completion.compact .sql-hint-foot{display:none}

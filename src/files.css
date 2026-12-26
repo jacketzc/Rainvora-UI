@@ -1,0 +1,15 @@
+.filetree .fnode{gap:6px;padding-left:var(--indent);min-width:0;min-height:calc(var(--line) - 2px);flex:none}
+.filetree .froot{font-weight:550;min-height:var(--line);margin-top:5px}
+.filetree .froot:first-child{margin-top:0}
+.filetree .froot small{font-weight:400;color:var(--sub);flex:none}
+.filetree .fnode[aria-expanded] svg:first-child{color:var(--sub);margin-right:-1px}
+.filetree .fnode[aria-expanded] svg+svg{color:var(--icon)}
+.filetree .froot[data-rid]:not([data-rid=""]) svg+svg{color:var(--tool-ssh)}
+.filetree .emptydir{margin:4px 0 6px}
+.tab.preview .truncate{font-style:italic;font-synthesis:style;padding-right:2px}
+.pathbar .keepfile{color:var(--acc);height:22px}
+.pathbar .keepfile:hover{background:var(--sel)}
+.pathbar .keepfile svg{width:13px}
+.pathbar .server-name{color:var(--title)}
+.side[data-side="edit"] .sidefoot{padding-top:1px}
+

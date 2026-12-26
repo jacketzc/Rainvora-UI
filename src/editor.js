@@ -1,24 +1,13 @@
-function editSide(w){
- return sideHead('文件',ib('openfolder','folder-open','打开本地文件夹')+ib('openfile','file-plus-2','打开文件')+ib('new:edit','plus','新建文件'))+filterInput('查找文件')+`<div class="tree">
- ${branch(w,'open','已打开',w.tabs.filter(t=>t.tool==='edit').map(t=>treeRow('tab:'+t.id,'file-text',t.title,w.active===t.id,t.dirty?'<i class="dot amber push"></i>':'','indent',`data-search="${esc(t.title)}"`)).join(''))}
- ${branch(w,'project','orders-api',Object.keys(S.files).map((name,i)=>treeRow('file:'+i,/\.(json|yml|go|sql)$/.test(name)?'file-code':'file-text',name,active(w)?.file===name&&!active(w)?.remote,'','indent',`data-search="${esc(name)}"`)).join(''))}</div>
- <div class="sidefoot"><hr>${btn('compare','文件比较','git-compare-arrows','snav') }</div>`
-}
-function openFile(i){
- let name=Object.keys(S.files)[i],old=win().tabs.find(t=>t.tool==='edit'&&!t.remote&&t.file===name)
- if(old)return activate(old.id)
- add(docTab(name,S.files[name]))
-}
 function highlight(src,sql=false){
  if(src.length>90000)return esc(src)
- let re=/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/[^\n]*|#[^\n]*|--[^\n]*|\b(?:select|from|where|order|by|limit|delete|create|alter|table|desc|asc|insert|into|values|update|set|as|and|or|count|join|left|on|int|boolean|package|import|func|return|true|false|null)\b|\b\d+(?:\.\d+)?\b|[a-zA-Z_][\w-]*(?=:))/gi
+ let re=/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/[^\n]*|#[^\n]*|--[^\n]*|\b(?:select|from|where|order|by|limit|delete|create|alter|table|primary|key|foreign|index|references|unique|not|integer|timestamp|decimal|varchar|desc|asc|insert|into|values|update|set|as|and|or|count|join|left|on|int|boolean|package|import|func|return|true|false|null)\b|\b\d+(?:\.\d+)?\b|[a-zA-Z_][\w-]*(?=:))/gi
  return src.split(re).map((p,i)=>i%2===0?esc(p):`<span class="${/^(#|\/\/|--)/.test(p)?'low':/^["']/.test(p)?'green':/^\d/.test(p)?'amber':sql?'violet':'blue'}">${esc(p)}</span>`).join('')
 }
 function codeArea(t,sql=false){
  const content=sql?t.sql||'':t.body||'',params=S.settings[sql?'db':'edit'],wrap=!!params.wrap&&!sql
  return `<div class="codearea ${wrap?'wrapcode':''} ${!sql&&!params.nums?'nonum':''}" style="--fs:${params.font}px">
  <pre class="gutter">${Array.from({length:Math.min(content.split('\n').length,15000)},(_,i)=>i+1).join('\n')}</pre>
- <div class="codebody"><pre class="paint" aria-hidden="true">${highlight(content,sql)}${'\n'}</pre><textarea class="editinput" aria-label="${sql?'SQL 编辑器':'文本内容'}" data-input="${sql?'sql':'body'}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="${wrap?'soft':'off'}" ${t.control?'readonly':''}>${esc(content)}</textarea></div></div>`
+ <div class="codebody"><pre class="paint" aria-hidden="true">${highlight(content,sql)}${'\n'}</pre><textarea class="editinput" ${sql?'aria-autocomplete="list" aria-keyshortcuts="Control+Space" autocomplete="off"':''} aria-label="${sql?'SQL 编辑器':'文本内容'}" data-input="${sql?'sql':'body'}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="${wrap?'soft':'off'}" ${t.control?'readonly':''}>${esc(content)}</textarea></div></div>`
 }
 function syncCode(el,change=false){
  let a=el.closest('.codearea');if(!a)return
@@ -26,7 +15,7 @@ function syncCode(el,change=false){
  if(change){p.innerHTML=highlight(el.value,el.dataset.input==='sql')+'\n';g.textContent=Array.from({length:Math.min(el.value.split('\n').length,15000)},(_,i)=>i+1).join('\n')}
  p.style.width=el.clientWidth+'px';p.style.transform=`translate(${-el.scrollLeft}px,${-el.scrollTop}px)`;g.scrollTop=el.scrollTop
  let info=$('[data-position]',el.closest('.win'))
- if(info){let s=el.value.slice(0,el.selectionStart).split('\n');info.textContent=`行 ${s.length}，列 ${s.at(-1).length+1}`}
+ if(info){let s=el.value.slice(0,el.selectionStart).split('\n');info.textContent=`行 ${s.length}，列 ${s[s.length-1].length+1}`}
 }
 function findbar(t){
  return `<div class="toptools findbar"><input data-input="needle" placeholder="查找" value="${esc(t.needle)}" aria-label="查找内容"><input data-input="replacement" placeholder="替换为" value="${esc(t.replacement)}" aria-label="替换内容">${btn('regex','.*','',t.regex?'sel':'','正则表达式') }${ib('nextmatch','arrow-down','下一个') }${btn('replaceall','全部替换') }${ib('find','x','关闭查找')}</div>`
@@ -36,29 +25,71 @@ function mdPreview(s){
 }
 function editContent(t){
  const isJSON=t.file?.endsWith('.json')
- return `<div class="toptools">${ib('new:edit','file-plus','新建文本文件') }${ib('openfile','folder-open','打开文件') }${ib('docsave','save','保存到示例项目') }${ib('docdownload','download','导出到本机') }${sep}
+ return `<div class="toptools">${ib('new:edit','file-plus','新建文本文件') }${ib('openfile','folder-open','打开文件') }${ib('docsave','save',t.private?'下载副本':t.remote?'保存到远程原路径':'保存到示例项目') }${ib('docdownload','download','导出到本机') }${sep}
  ${ib('undo','undo-2','撤销') }${ib('redo','redo-2','重做') }${ib('find','search','查找替换',t.find?'sel':'') }${ib('wrap','wrap-text','自动换行',S.settings.edit.wrap?'sel':'') }${ib('outline','list-collapse','折叠视图',t.outline?'sel':'') }${ib('compare','columns-2','文件比较',t.diff?'sel':'') }${t.file?.endsWith('.md')?ib('md','book-open','预览 Markdown',t.md?'sel':''):''}
  ${isJSON?btn('format','格式化','braces'):''}${spacer}${ib('editmenu','ellipsis','更多编辑操作')}</div>
- <div class="pathbar">${ic(t.remote?'server':'folder',14)}<span class="truncate">${t.remote?esc(profile(t.remote)?.name)+'　/　srv / orders':'orders-api'}　/　${esc(t.file)}</span>${t.dirty?'<span class="dot amber"></span>':''}${spacer}${t.remote?btn('reloadfile','重新加载','refresh-cw','tight'):''}</div>
+ <div class="pathbar">${ic(t.remote?'server':'folder',14)}${t.remote?'<span class="server-name truncate">'+esc(profile(t.remote)?.name||'未关联')+'</span>':''}<span class="truncate">${esc(t.private?'本机副本　/　'+t.file:t.fresh?t.file:fullName(t.remote,t.file))}</span>${spacer}${t.offline?'<small class="amber">已断开</small>':''}${t.preview?btn('promote:'+t.id,'预览','pin','keepfile tight','保留为正式标签'):''}${t.remote?ib('reloadfile','refresh-cw','重新加载远程文件','',14):''}</div>
  ${t.find?findbar(t):''}
- <div class="editparts grow">${t.diff?`<div class="col grow diffleft"><div class="pathbar">原始版本</div><pre class="scroll grow">${esc(t.original)}</pre></div>`:''}<div class="col grow">${t.diff?'<div class="pathbar">当前版本</div>':''}${t.outline?outlineDoc(t):codeArea(t)}</div>${t.md?mdPreview(t.body):''}</div>
+ <div class="editparts grow">${t.diff?`<div class="col grow diffleft"><div class="pathbar">${t.compared?t.remote?'远端版本':'本地版本':'原始版本'}</div><pre class="scroll grow">${esc(t.original)}</pre></div>`:''}<div class="col grow">${t.diff?'<div class="pathbar">当前版本</div>':''}${t.outline?outlineDoc(t):codeArea(t)}</div>${t.md?mdPreview(t.body):''}</div>
  <div class="docfoot">${btn('encoding',(t.encoding||'UTF-8')+'  ·  '+(t.eol||'LF'),'','tight') }${spacer}<span data-count>${t.body.length} 字符</span></div>`
 }
 function recordEdit(t,val){
  if(t.body===val)return
- if(t.body.length<100000){t.undo??=[];t.undo.push(t.body);t.undo=t.undo.slice(-25)}
+ promote(t)
+ if(t.body.length<100000){t.undo=t.undo||[];t.undo.push(t.body);t.undo=t.undo.slice(-25)}
  t.redo=[];t.body=val;t.dirty=val!==t.original
+}
+function docMatches(t){
+ return drive(t.remote)[t.file]===t.original&&(t.revision??0)===driveVersion(t.remote,t.file)
+}
+function putDocument(t){
+ if(!writeSample(t.remote,t.file,t.body))return false
+ promote(t);t.compared=false;t.dirty=false;t.original=t.body;t.revision=driveVersion(t.remote,t.file)
+ return true
+}
+function checkDocument(t,save=false){
+ const {remote:rid,file:path}=t
+ const fail=reason=>{modal('无法'+(save?'保存':'重新加载')+'文件',hint(esc(reason)+' 当前编辑已保留。',true),btn('doccopy','下载副本','download','edge')+btn('dismiss','返回编辑','','primary'),435);return false}
+ if(rid){
+  const issue=t.offline?'连接已中断。':sshIssue(rid)
+  if(issue)return fail(issue)
+  if(!t.endpoint||t.endpoint!==xfIdentity(rid))return fail('无法确认原始服务器，请核对连接后重新打开。')
+ }
+ if(!hasKey(drive(rid),path))return fail('原文件已移除或更名。')
+ const size=Math.max(fileBytes(rid,path),new Blob([drive(rid)[path]]).size,save?new Blob([t.body]).size:0)
+ if(size>docLimit(rid)){oversize(rid,path,size);return false}
+ return true
+}
+function reloadDocument(t){
+ if(!t.private&&!t.fresh){
+  if(!checkDocument(t))return
+  t.original=drive(t.remote)[t.file];t.revision=driveVersion(t.remote,t.file)
+ }
+ Object.assign(t,{body:t.original,dirty:false,compared:false,undo:[],redo:[],diff:false,outline:false});render()
 }
 function saveDoc(t){
  if(!t||t.kind!=='doc')return
- const files=t.remote?remoteFiles(t.remote):S.files
- function put(){if(!['__proto__','constructor','prototype'].includes(t.file)){files[t.file]=t.body;t.dirty=false;t.original=t.body;render();toast(t.remote?'示例远程副本已保存':'已保存到本地评审数据')}}
+ if(t.private){promote(t);perform('docdownload');render();return toast('已请求下载副本，原文件未改变')}
  if(t.fresh)return askText('保存文本文件','文件名',t.file,name=>{
-  if(Object.hasOwn(files,name))return toast('文件已存在，请换一个名称')
-  t.fresh=false;t.title=t.file=name;put()
+  if(!validSamplePath(name)||name.includes('/'))return toast('请输入有效的文件名')
+  if(fileEntries('').some(e=>e.name===name))return toast('文件已存在，请换一个名称')
+  const size=new Blob([t.body]).size
+  if(size>docLimit(''))return oversize('',name,size)
+  t.fresh=false;t.title=t.file=name;putDocument(t);render()
  })
- if(Object.hasOwn(files,t.file)&&files[t.file]!==t.original)return ask('文件版本已变化','保留当前编辑并查看与最新版本的差异？',()=>{t.original=files[t.file];t.diff=true;render()},'比较版本')
- if(t.remote)return ask('确认保存远程文件','模拟将更改保存到 '+profile(t.remote)?.name+' / '+t.file+'。',put,'保存')
+ if(!checkDocument(t,true))return
+ if(!docMatches(t))return ask('文件版本已变化','原路径的内容已有更新。比较后，左侧显示最新版本，右侧保留当前编辑。确认内容后可再次保存。',()=>{
+  if(!checkDocument(t,true))return
+  promote(t);t.original=drive(t.remote)[t.file];t.revision=driveVersion(t.remote,t.file)
+  Object.assign(t,{diff:true,compared:true,outline:false,md:false,dirty:t.body!==t.original});render()
+ },'比较版本')
+ function put(){
+  if(!checkDocument(t,true))return
+  if(!docMatches(t))return saveDoc(t)
+  if(!putDocument(t))return toast('路径不可用，当前编辑已保留')
+  render();toast(t.remote?'已保存到远程示例文件':'已保存到本地示例目录')
+ }
+ if(t.remote)return ask('确认保存远程文件','将当前编辑写回 '+profile(t.remote).name+' 的原路径。\n'+fullName(t.remote,t.file),put,'保存')
  put()
 }
 function findAction(t,all){
@@ -73,7 +104,7 @@ function findAction(t,all){
  }catch{toast('请检查正则表达式')}
 }
 function encoding(t){
- modal('文档格式',`<div class="stack">${select('编码标记','encoding',opt(['UTF-8','UTF-8 BOM','GB18030','UTF-16 LE'],t.encoding))}${select('换行符','eol',opt(['LF','CRLF'],t.eol))}${hint('编码选项用于界面评审。文本导出统一使用 UTF-8。')}</div>`,foot(),365,'encoding')
+ modal('文档格式',`<div class="stack">${select('编码标记','encoding',opt(['UTF-8','UTF-8 BOM','GBK','GB18030','UTF-16 LE','UTF-16 BE'],t.encoding))}${select('换行符','eol',opt(['LF','CRLF'],t.eol))}${hint('编码选项用于界面评审。文本导出统一使用 UTF-8。')}</div>`,foot(),365,'encoding')
 }
 
 

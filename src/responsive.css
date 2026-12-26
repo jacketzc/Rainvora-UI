@@ -14,15 +14,15 @@
  .titlebar nav button:nth-child(n+2){display:none}.titlebar .ws-title{left:42%;max-width:40%}.titlebar .actions button.ico{width:25px}
  .rail{padding-left:2px;flex-basis:33px}.rail button{height:31px}.side{min-width:156px}
  .sidehead .ico:nth-of-type(n+3){display:none}.status button[data-a^=settings]{display:none}.status .statleft{flex:1}
- .panes.n2,.panes.n3,.panes.n4{display:flex;flex-direction:column}.panes .pane{flex:1}.pdivider{display:none}
- .tabstrip button{width:22px}.tabstrip .compact{width:15px}
+ .tabstrip .stashKey{width:auto;padding-inline:3px}.stashKey span{display:none}
+ .tabstrip button.ico{width:22px}.tabstrip .compact{width:15px}
 }
 @container win (max-width:540px){
  .frame{position:relative}.side{width:min(220px,70%);max-width:none;position:absolute;top:0;bottom:0;left:39px;z-index:30;box-shadow:var(--shadow);border:1px solid var(--rim)}
  .titlebar .actions button[data-a=mini],.titlebar .actions button[data-a=maxwin]{display:none}
  .titlebar .ws-title{max-width:48%;left:43%}.titlebar button{padding:0 5px}
  .side .resize{display:none}.rail button{min-height:33px}.titlebar .actions{gap:2px}
- .tabstrip button[data-a=tabs]{display:none}
+ .tabstrip .sep{display:none}
 }
 @container page (max-width:750px){
  .content{padding:27px 23px}.wsrow{gap:10px}.wsrow time{width:80px}.wsrow .layoutmark{display:none}.wsrow .mini{min-width:0}.installitem{gap:8px}
@@ -49,11 +49,11 @@
  #modal{padding:8px}.setlayout{display:flex;flex-direction:column;height:70vh;min-height:220px}
  .setnav.tree{display:flex;flex-direction:row;overflow-x:auto;flex:none;padding:6px}.setnav.tree button{width:auto;min-height:30px}
  .setbody{padding:12px 14px}.setbody .item{flex-wrap:wrap;gap:7px}.setbody .item>.grow{min-width:100px}
- .dhead,.dfoot{padding:10px 12px}.dbody{padding:13px}.dfoot{flex-wrap:wrap}.dfoot button{min-width:0}.dialog{max-height:95vh}
+ .dhead,.dfoot{padding:10px 12px}.dbody{padding:13px}.dfoot{flex-wrap:wrap}.dfoot button{min-width:0}.dialog{max-height:min(100%,95vh)}
  .scenegrid{grid-template-columns:1fr}.item .sigil.big{width:34px;height:34px}.item{gap:7px}.item small{font-size:11px}
  .two{grid-template-columns:1fr}.usage{display:none}.setbody .segment button{padding:0 6px}
 }
-@media(max-height:560px){.rail{gap:2px}.rail button.logo{margin:0 0 2px}.rail button{height:27px}.dialog{max-height:93vh}.setlayout{height:55vh}}
+@media(max-height:560px){.rail{gap:2px}.rail button.logo{margin:0 0 2px}.rail button{height:27px}.dialog{max-height:min(100%,93vh)}.setlayout{height:55vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 @container win (max-width:900px){
@@ -73,4 +73,34 @@
  .toptools button[data-a=editmenu]{margin-left:auto}
  .address{padding-left:2px}
  .webtools button[data-a=webrefresh]{display:none}
+}
+
+@container win (max-width:980px){.stashKey span{display:none}.tabstrip{padding-inline:3px;gap:1px}}
+@media(max-height:710px){.phead{height:26px}}
+@media(max-width:490px){.chooser{grid-template-columns:1fr;gap:6px}.seatgrid{height:125px}.choices{max-height:30vh}.splitCaption{margin-top:4px}}
+@container panel (max-height:360px){
+ .phead{height:26px}
+ .toptools{padding-block:2px;min-height:30px}
+ .dbpath,.docfoot{height:24px;min-height:24px}
+ .dbpath,.docfoot,.dbpath small{font-size:11px}
+ .dbarea .result td,.dbarea .result th{padding:3px 7px;height:26px}
+ .dbarea .toptools input{padding-block:2px!important}
+ .sqlresize{height:3px}
+ .sqleditor :is(.paint,.editinput,.gutter){padding-block:6px}
+ .terminal{padding-block:9px;line-height:1.5}.termspace{height:8px}
+ .ftptasks{padding:4px 9px;min-height:46px}.ftptasks .empty{padding:4px 0;min-height:22px}
+ .ftpbody{overflow:auto}.filepart{min-height:132px}
+}
+@container panel (max-height:265px){
+ .dbpath{height:22px}.dbarea .docfoot{min-height:22px;height:22px}
+ .dbarea .result{min-height:51px}.dbarea .result :is(td,th){height:24px;padding-block:1px}
+ .toptools{padding-block:1px;min-height:28px}
+ .session{min-height:26px}
+ .dbarea .empty{min-height:60px;padding:8px}
+}
+@container page (max-width:750px){
+ .listview .layoutmark{display:none}
+}
+@container page (max-width:560px){
+ .listview .mini,.listview time{display:none}
 }

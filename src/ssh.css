@@ -1,0 +1,23 @@
+.tree .ssh-local{gap:2px}
+.tree .ssh-local>button:first-child{flex:1;min-width:0}
+.tree .ssh-local>.ico{width:26px;padding:0;justify-content:center}
+.ssh-none{display:block;margin:4px 0 8px 35px}
+.ssh-form .ssh-host{grid-template-columns:minmax(0,1fr) 105px}
+#ssh-key small{display:block;margin-top:5px}
+.ssh-list .grow{overflow-wrap:anywhere}
+.ssh-meta{display:grid;grid-template-columns:125px minmax(0,1fr);gap:13px 8px;overflow-wrap:anywhere;align-items:baseline;margin-bottom:20px}
+.ssh-meta span{font:12px/1.65 var(--mono);user-select:text}
+.ssh-ports{padding:clamp(16px,4cqw,42px);width:min(980px,100%);margin-inline:auto}
+.ssh-ports>.between{margin-bottom:18px;flex-wrap:wrap}
+.ssh-ports>small{display:block;margin-top:18px}
+.portline{display:grid;align-items:center;grid-template-columns:minmax(115px,1fr) minmax(0,1.6fr) 88px auto;gap:12px;border-bottom:1px solid var(--stroke);padding:14px 0}
+.portline>.col{gap:3px}
+.portline code{font:12px/1.65 var(--mono);overflow-wrap:anywhere;user-select:text}
+@container panel (max-width:700px){
+ .portline{grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+ .portline code{grid-row:2;grid-column:1/-1}
+}
+@container panel (max-width:355px){
+ .portline{grid-template-columns:minmax(0,1fr) auto}
+ .portline>.bar{grid-row:3;grid-column:1/-1}
+}

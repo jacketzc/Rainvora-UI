@@ -1,16 +1,16 @@
-const namesToTry=['home','child','split','four','terminal','agent','sftp','ports','disconnected','web','browser','download','editor','markdown','json','diff','data','sql','design','error','tools','theme','first','shortcuts']
+const namesToTry=['sshprofile','sshgroups','identities','imports','xshell','tabby','shells','files','remoteedit','conflict','relay','home','child','split','pairs','transfer3','arrange','stash','risk','four','terminal','agent','sftp','ports','disconnected','web','browser','download','editor','markdown','json','diff','data','sql','hints','design','error','ddl','transaction','mixedrisk','tunnel','tools','theme','first','shortcuts']
 let errors=[],n=0,seen=new Set(),missingIcons=new Set()
-function audit(){for(let el of $$('[data-icon]'))if(!glyphs[el.dataset.icon])missingIcons.add(el.dataset.icon)}
+function audit(){for(let el of $$('[data-icon]'))if(!glyphs[el.dataset.icon]&&!fineLines[el.dataset.icon])missingIcons.add(el.dataset.icon)}
 function snapshot(){return cp(S)}
-function restore(x){S=cp(x);dismiss();render(false)}
+function restore(x){if(G)closeGuide();appExited=false;S=cp(x);dismiss();render(false)}
 for(let sceneName of namesToTry){
- S=seed();dismiss();render();if(sceneName!=='home')scene(sceneName)
+ S=fullFixture();dismiss();render();if(sceneName!=='home')scene(sceneName)
  const state=snapshot()
  const entries=$$('button[data-a]').filter(x=>!x.hasAttribute('disabled')).map(x=>x.dataset.a)
  for(let a of entries){
  let code=a.split(':')[0],uniq=code+':'+(['rail','new','menu','settings','tool','scene','review','goto','webzoom','installmenu'].includes(code)?a.split(':')[1]:'')+(code==='tabmore'||code==='dbmenu'?sceneName:'')
  if(seen.has(uniq)||['openfile','openfolder','importws','dbexport','exportws','exportnotes','exportprof','copyselection','copyapi','docdownload','dbimport','importprof'].includes(code))continue
- seen.add(uniq);restore(state)
+ seen.add(uniq);restore(state);if(['sshprofile','sshgroups','identities','imports','xshell','tabby','shells','conflict'].includes(sceneName))scene(sceneName)
  let el=$('[data-a="'+a+'"]')||$('#desktop')
  try{perform(a,el);audit();n++
  const list=$$('#float button[data-a]').map(x=>x.dataset.a)

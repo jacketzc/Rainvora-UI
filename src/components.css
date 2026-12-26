@@ -1,0 +1,28 @@
+.component-page{max-width:940px;padding-block:clamp(22px,3.3cqw,43px)}
+.component-page .sectionhead{margin:22px 0 0;padding-bottom:7px}
+.component-row{min-height:64px;gap:16px;padding:10px 3px}
+.component-row b{font-size:13.5px;font-weight:560}
+.component-row .col{gap:2px}
+.component-row .edge{min-width:58px}
+.component-row .bar{gap:7px}
+.component-state{padding-inline:4px}
+.component-spacer{width:27px}
+.pack-option,.pack-ssh{display:flex;align-items:center;gap:10px;cursor:pointer}
+.pack-option{padding:12px;border:1px solid var(--rim);border-radius:7px}
+.pack-option:has(input:checked){border-color:var(--acc);background:var(--soft)}
+.pack-option input{flex:none}
+.pack-option .col,.pack-ssh .col{gap:3px}
+.pack-ssh{border-block:1px solid var(--stroke);padding:14px 1px}
+.pack-ssh .sign{margin-right:3px}
+.component-page .component-row:last-child{border-bottom:0}
+@container page (max-width:570px){
+ .component-row{gap:8px}
+ .component-row .bar{gap:3px}
+ .component-row small{font-size:11px}
+ .component-row .edge{padding:0 7px;min-width:49px}
+}
+@container page (max-width:410px){
+ .component-row{flex-wrap:wrap}
+ .component-row .col{min-width:125px}
+ .component-row .bar{margin-left:auto}
+}

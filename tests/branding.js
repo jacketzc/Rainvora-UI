@@ -1,3 +1,4 @@
+S=fullFixture();render()
 // Verify the generated offline entry, including the assets that Lucide audits skip.
 let passes=0
 function check(value,label){
@@ -9,7 +10,7 @@ const embedded='background-image:url("data:image/svg+xml;base64,'
 const apps=['home','ssh','web','edit','db']
 check($('link[rel="icon"]').getAttribute('href').startsWith('data:image/svg+xml;base64,'),'favicon')
 check($('.ws-title .rv-wordmark')?.textContent==='Rainvora','home wordmark')
-for(const theme of ['light','dark']){
+for(const theme of ['bright','light','dark','darker']){
  S.theme=theme
  render(false)
  for(const variant of ['logo','wordmark']){

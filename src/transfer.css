@@ -1,0 +1,92 @@
+.xfbar .segment{flex:none}
+.xfbar [data-change=xfDouble]{flex:none;font-size:12px;background:transparent;border-color:transparent;color:var(--sub);padding:2px 3px;min-height:26px}
+.xfbar [data-change=xfDouble]:hover{color:var(--title);background:var(--field)}
+.xfbar option{background:var(--card)}
+.xfpanel .xfstars.saved svg{fill:var(--amber);color:var(--amber)}
+.xfmarks{width:min(274px,76vw)}
+.xfmarks .menuitem{flex:1}
+.xfmarks .row{gap:2px}
+.xfsplit{--xf-min-dir:166px;--xf-min-queue:95px}
+.xfsplit .xfqueue{flex:0 0 calc(100% - var(--xf-dir));min-height:min(25%,var(--xf-min-queue));max-height:max(25%,100% - var(--xf-min-dir));border-top:0}
+.xfdivider{flex:0 0 1px;position:relative;height:1px;background:var(--rim);cursor:row-resize;touch-action:none;z-index:2;outline:none}
+.xfdivider::before,.xfdivider::after{content:'';position:absolute}
+.xfdivider::before{inset:-4px 0}
+.xfdivider::after{width:36px;top:-1px;bottom:-1px;left:calc(50% - 18px);background:var(--low);border-radius:3px}
+.xfdivider:is(:hover,:focus-visible,:active),.xfdivider:is(:hover,:focus-visible,:active)::after{background:var(--acc)}
+.xfpanel [data-xside]{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--low) transparent;scrollbar-gutter:stable;scroll-padding-top:55px}
+.xftable thead{position:sticky;top:0;z-index:1}
+.xftable thead th{position:static}
+.filepart .xftable th[colspan]{padding:0 10px;height:27px}
+.xftable .xfparent{width:100%;justify-content:flex-start;color:var(--ink)}
+.xftable .xfparent svg{height:14px;color:var(--sub)}
+.xftable .xfparent:disabled{opacity:.66}
+.xfmethod{font-size:12px;margin-left:9px;white-space:nowrap}
+.xfpanel select{font-weight:550;background:transparent;border-color:transparent;min-height:28px;padding:3px 4px}
+.xfpanel select:hover{background:var(--field)}
+.xfpanel option{background:var(--card)}
+.xfpanel .pathbar{font-size:11.5px}
+.xftable{table-layout:fixed}
+.xftable th:nth-child(2){width:86px}
+.xftable th:last-child{width:47px}
+.filepart .xftable th{background:var(--card)}
+.xftable .xfopen{width:100%;justify-content:flex-start}
+.xftable .xfopen:hover{background:none}
+.xftable tr.sel{background:var(--sel)}
+.xftable .xfarrow:hover{color:var(--acc)}
+.xfempty{padding:12px 0;color:var(--sub);font-size:12px;text-align:center}
+.xfqueue b{font-size:12px}
+.xfjob{padding:7px 0;gap:8px}
+.xfjob progress{margin:3px 0}
+.xfjob small{font-size:11.5px}
+.xfstate{white-space:nowrap;font-variant-numeric:tabular-nums}
+.xfdetail{overflow-wrap:anywhere}
+.xfdetail .xfjob button[data-a^="taskdetail"]{display:none}
+@container panel (max-height:550px){
+ .xfsplit{--xf-min-dir:130px;--xf-min-queue:70px}
+}
+@container panel (max-width:640px){
+ .xfsplit{--xf-min-dir:266px;--xf-min-queue:70px}
+ .xfer{overflow:auto}
+ .xfer .xfpanel{min-height:130px}
+ .xftable .xfarrow svg{transform:rotate(90deg)}
+ .xfpanel .filetitle select{font-size:12px;min-height:23px}
+ .xfpanel .pathbar{height:24px}
+}
+@container panel (max-width:410px){
+ .xfmethod{display:none}
+ .xfbar [data-change=xfDouble]{font-size:11.5px;padding:2px 0}
+ .xfjob .bar{gap:0}
+ .xfjob .ico{width:24px}
+ .xfbar .segment button{font-size:11.5px;padding:0 4px}
+ .xftable th:nth-child(2){width:72px}
+}
+@container panel (max-height:550px) or (max-width:640px){
+ .xfpanel{display:grid;grid-template-rows:36px minmax(0,1fr);grid-template-columns:auto minmax(0,max-content) minmax(0,1fr) auto auto;align-items:center;column-gap:5px}
+ .xfpanel .filetitle{display:contents}
+ .xfpanel .filetitle>svg{margin-left:12px}
+ .xfpanel .filetitle .grow{display:none}
+ .xfpanel .filetitle select{max-width:110px}
+ .xfpanel .filetitle button:last-child{margin-right:10px}
+ .xfpanel .pathbar{grid-area:1 / 3;margin:0 4px;height:24px}
+ .xfpanel .pathbar svg{display:none}
+ .xfpanel .scroll{grid-column:1/-1;align-self:stretch}
+ .xfqueue:not(:has(.xfjob)){display:flex;gap:10px;align-items:center;padding:5px 12px}
+ .xfqueue:not(:has(.xfjob)) .xfempty{padding:0}
+ .xfqueue:not(:has(.xfjob)) small{display:none}
+ .xfqueue:has(.xfjob){padding:5px 12px}
+ .xfqueue:has(.xfjob) .between{display:none}
+}
+@container panel (max-height:550px) and (max-width:640px){
+ .xfsplit{--xf-min-dir:210px}
+ .xfer .xfpanel{min-height:102px}
+ .xftable thead tr:first-child{visibility:collapse}
+ .xfpanel [data-xside]{scroll-padding-top:28px}
+ .xftable td{padding-block:1px;height:29px}
+}
+@container panel (max-height:420px){
+ .xfsplit{--xf-min-queue:62px}
+ .xfqueue{padding:4px 10px}
+ .xfqueue:has(.xfjob) .between,.xfqueue:not(:has(.xfjob)) .xfempty{display:none}
+ .xfjob{padding:3px 0}
+ .xfer .xfpanel{min-height:100px}
+}

@@ -1,0 +1,17 @@
+.mcp-settings h2{margin:0}
+.mcp-settings>small{display:block;line-height:1.55;color:var(--sub)}
+.mcp-service{margin:14px 0 16px;padding:10px 0 9px;border-block:1px solid var(--stroke)}
+.mcp-service code{font-size:12px;overflow-wrap:anywhere;color:var(--sub)}
+.mcp-service .ico{width:22px;height:22px}
+.mcp-perms{display:grid;gap:2px;margin:7px 0}
+.mcp-perm,.mcp-token{display:flex;align-items:center;gap:8px;min-width:0;min-height:35px}
+.mcp-perm select{width:115px;max-width:52%;min-height:29px;padding:4px 6px;font-size:12.5px}
+.mcp-perm small{margin-right:6px}
+.mcp-keys{margin:15px 0 5px;padding-top:11px;border-top:1px solid var(--stroke)}
+.mcp-token>svg{color:var(--sub)}
+.mcp-token>.truncate{max-width:45%}
+.mcp-token small{flex:none}
+.mcp-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:6px 18px;font-size:12px}
+.mcp-list code{background:var(--field);padding:4px 8px;border-radius:4px}
+.mcp-secret{font-size:13px}
+@media(max-width:480px){.mcp-settings>.between .bar{flex-wrap:wrap}.mcp-token{gap:4px}.mcp-token>svg{display:none}.mcp-token>.truncate{max-width:30%}.mcp-perm{gap:5px}}

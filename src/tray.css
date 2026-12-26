@@ -1,0 +1,5 @@
+/* Stand-in for the desktop notification area, shown only outside the app. */
+#tray{z-index:10;left:auto;right:12px;bottom:12px;transform:none;max-width:calc(100% - 24px);max-height:28%;overflow:auto;flex-wrap:wrap;justify-content:flex-end;border-radius:8px;padding:4px}
+#tray button{font-size:12px;overflow-wrap:anywhere}
+.status [data-a=traymenu]{color:var(--sub);width:24px}
+.desk-empty .row{justify-content:center}
