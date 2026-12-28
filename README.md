@@ -4,6 +4,12 @@
 
 U1 R3、U2、U3 R1、U4 R1 及 U4 R2.1 已通过人工验收。正式产品以[评审记录](review/Review-U4.md)所列提交为交互基线。U4 R2.1 修正了 SQL 运行按钮与下拉按钮的高度，沿用 U4 R2 评审面板和意见存储键。所有连接、身份和任务都使用示例数据。
 
+## 首版开发记录
+
+[完整任务书](docs/first-release/Rainvora-First.md) · [当前实施报告](docs/first-release/IMPLEMENTATION.md) · [验收用例索引](docs/first-release/COVERAGE.md) · [验收表模板](docs/first-release/ACCEPTANCE.md) · [18 张原型参考图](docs/first-release/visual/README.md)
+
+2026-12-28，Rainvora 0.1.0 Windows 候选的 Agent 接入已获用户确认。桌面版新增 Rainvora 授权弹窗，保留手动令牌入口。本仓库的交互原型继续保留 U4 R2.1 验收时的界面。
+
 ## U4 R2 快速验收
 
 可先跳过接入引导。按 `F1` 或点击右上角「联合评审」。本轮默认选中第 07 项，提供三个直接入口。切换语言请选「常规设置 → 界面语言」。跟随系统时使用浏览器的首选语言，中文使用简体中文，其余使用英语。
