@@ -1,5 +1,7 @@
 # Rainvora 0.1.0 首版实施报告
 
+> 本文记录早期候选。最新 Windows 工作请查看 [R26 交付报告](r26/REPORT.md) 与 [跨机器续接书](r26/CONTINUE.md)。
+
 2026-12-28 · Windows x64 候选 · [完整任务书](Rainvora-First.md) · [原始验收表](ACCEPTANCE.md) · [验收用例索引](COVERAGE.md)
 
 **用户已确认 Windows 版 Agent 接入通过。** 默认方式改为在 Rainvora 弹窗中核对并允许，客户端自动取得令牌。手动令牌入口继续保留。P1–P4 的开发工作已集成，原生产品整体验收、Linux 实机验收和正式发行仍未完成。

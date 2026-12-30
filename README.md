@@ -6,7 +6,11 @@ U1 R3、U2、U3 R1、U4 R1 及 U4 R2.1 已通过人工验收。正式产品以[�
 
 ## 首版开发记录
 
-[完整任务书](docs/first-release/Rainvora-First.md) · [当前实施报告](docs/first-release/IMPLEMENTATION.md) · [验收用例索引](docs/first-release/COVERAGE.md) · [验收表模板](docs/first-release/ACCEPTANCE.md) · [18 张原型参考图](docs/first-release/visual/README.md)
+**2026-12-30 · R26 Windows x64**　[候选交付报告](docs/first-release/r26/REPORT.md) · [跨机器续接书](docs/first-release/r26/CONTINUE.md) · [待核验收清单](docs/first-release/r26/checks.csv) · [桌面程序源码](https://github.com/jacketzc/Rainvora/tree/handoff/r26-windows)
+
+R26 桌面版使用另行提供的 U11 业务状态对照。本仓库首页仍为 U4 R2.1。换机复编请先按续接书检出两个仓库的交接分支。
+
+[早期任务书](docs/first-release/Rainvora-First.md) · [早期实施报告](docs/first-release/IMPLEMENTATION.md) · [验收用例索引](docs/first-release/COVERAGE.md) · [验收表模板](docs/first-release/ACCEPTANCE.md) · [18 张原型参考图](docs/first-release/visual/README.md)
 
 2026-12-28，Rainvora 0.1.0 Windows 候选的 Agent 接入已获用户确认。桌面版新增 Rainvora 授权弹窗，保留手动令牌入口。本仓库的接入引导继续保留 U4 R2.1 验收时的界面。
 

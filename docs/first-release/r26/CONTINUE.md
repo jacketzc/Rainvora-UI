@@ -1,0 +1,91 @@
+# Rainvora 0.1.0 Windows 任务续接书
+
+从 [交付报告](REPORT.md) 和 [验收清单](checks.csv) 开始。交接点为 [0c6ef27fdfce](https://github.com/jacketzc/Rainvora/commit/0c6ef27fdfcef9024ffa4b04936e27e298ec4e42)，下文简称 C9。本轮限 Windows x64，沿用单人复核豁免。仅交接两个仓库的指定分支，不修改默认分支、不打标签、不发 PR 或正式版。
+
+## 1　恢复两个仓库
+
+请在新建的短路径目录中用 PowerShell 7.4 或更高版本执行。已有工作目录请另建检出，保留未提交工作。下面两次克隆都明确指定分支，直接打开仓库首页仍会看到早期版本。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+$branch = 'handoff/r26-windows'
+$sha = '0c6ef27fdfcef9024ffa4b04936e27e298ec4e42'
+git clone -c core.autocrlf=false --branch $branch https://github.com/jacketzc/Rainvora.git R26
+git clone -c core.autocrlf=false --branch $branch https://github.com/jacketzc/Rainvora-UI.git Rainvora-UI
+if ((git -C R26 rev-parse HEAD) -cne $sha) { throw 'Read the latest handoff before building a different revision.' }
+if ((git -C R26 rev-parse 'HEAD^{tree}') -cne 'ff5c4998bc8922ff992b46220e7b413e33fb0145') { throw 'Unexpected product tree.' }
+if ((git -C R26 status --porcelain) -or (git -C Rainvora-UI status --porcelain)) { throw 'A checkout has local edits.' }
+$base = (Get-Location).Path
+$docs = Join-Path $base 'Rainvora-UI/docs/first-release/r26'
+$dist = Join-Path $base 'windows-0c6ef27fdfce'
+```
+
+核对 `git log -1 --format=fuller`。新提交前后都检查作者、提交者、完整消息与暂存区，沿用本项目规定的署名。不要把测试身份、密钥、机器路径、录屏、用户反馈原文或本机测试配置写进库。
+
+**跨机依赖分三层。** 两个仓库提供源代码、旧原型、验收索引和本交接书。若只需复编，准备下节依赖即可。严格对照另需原任务资料包 `Rainvora-Windows-R26`，放在两个仓库旁，依次读 `START.md`、`Rainvora-Taskbook.md`、`Rainvora-First-Spec.md`、`control/Runbook.md`、`acceptance/Fixtures.md` 和 `reference/Windows.md`。U11 的离线 HTML、32 幅参考与对照工具来自该包。当前 UI 仓库的 `index.html` 保留 U4 R2.1 原型，不能替代 U11。
+
+如要复核原机截图、录像或性能数据，另行安全移交经筛选的本地证据与 `proof/STATUS.md`。先校验摘要和每个批次的源码号。旧安装路径、进程号、临时桌面、数据库配置和旧卸载器均不可复用。缺少这些材料时可按清单在新机器新建证据集，所有未在新机跑过的项目保留原机标记。
+
+## 2　复编和核对七个文件
+
+使用 Windows amd64、Go 1.27.5、go.mod 锁定的 MyGo v1.0.0-beta.16、Inno Setup 6.7.4、配套完整 UTF-8 简体中文消息和 WebView2。竞态检测需要可用的 Windows C 编译器。按 [组包说明](https://github.com/jacketzc/Rainvora/blob/0c6ef27fdfcef9024ffa4b04936e27e298ec4e42/build/README.md) 准备以下本机环境变量。
+
+| 环境变量 | 指向 |
+| --- | --- |
+| `RAINVORA_NATIVE` | 含 `ghostty-vt.dll`、`LICENSE-ghostty`、`LICENSE-ghostty-deps` 的目录，三者核对原始字节 |
+| `RAINVORA_TEST_ISCC` | `ISCC.exe` 的绝对路径 |
+| `RAINVORA_TEST_ZH_CN` | 同版 `ChineseSimplified.isl` 的绝对路径 |
+
+先在可信网络准备模块缓存，可运行 `go mod download`。关闭代理前确认所有依赖都在缓存中。以下脚本从上一节所在目录继续，使用新输出路径，保留每一轮日志。任一命令失败先保留现场，换新路径复测。
+
+```powershell
+Set-Location (Join-Path $base 'R26')
+$env:GOWORK = 'off'
+$env:GOTOOLCHAIN = 'local'
+$env:GOMAXPROCS = '2'
+$env:GOPROXY = 'off'
+$env:CGO_ENABLED = '0'
+if ((go env GOOS) -cne 'windows' -or (go env GOARCH) -cne 'amd64' -or (go env GOVERSION) -cne 'go1.27.5') { throw 'Unexpected toolchain.' }
+if (Test-Path -LiteralPath $dist) { throw 'Use a new distribution directory.' }
+$logs = New-Item -ItemType Directory -Path (Join-Path $base ("test-" + [guid]::NewGuid()))
+go mod verify
+go vet -mod=readonly ./...
+go test -json -p=2 -mod=readonly -count=1 -timeout=50m ./... > "$logs/regular.jsonl"
+$env:CGO_ENABLED = '1'
+try {
+    go test -json -race -p=1 -mod=readonly -count=1 -timeout=50m ./... > "$logs/race.jsonl"
+} finally {
+    $env:CGO_ENABLED = '0'
+}
+if ((git rev-parse HEAD) -cne $sha -or (git status --porcelain)) { throw 'Unexpected source changes.' }
+go run -mod=readonly -buildvcs=false ./build package -native "$env:RAINVORA_NATIVE" -iscc "$env:RAINVORA_TEST_ISCC" -zh-cn "$env:RAINVORA_TEST_ZH_CN" -out "$dist"
+go run -mod=readonly ./build check -platform windows-x64 -dir "$dist"
+& "$docs/Test-WindowsPackage.ps1" -Directory $dist
+```
+
+也可以把经安全渠道取得的原机分发目录直接交给最后两条命令。第一个检查包体和组件，第二个只读校验文件集合、长度、SHA-256 和 `SOURCE`。比较失败须定位工具、换行和打包输入差异，保留原清单。通过只说明文件与本批一致，仍需单独验证正式签名。
+
+## 3　从日志回到验收
+
+在上节 PowerShell 窗口中运行以下两条命令。脚本只读本地 JSONL 与回归表，按 C9 的包名、顶层测试名、事件配对及已知条件检查，输出两种模式各自的摘要。它不能从日志内容本身证明启动参数或 Git 版本，仍要保留命令、提交号、退出码和补测记录。
+
+```powershell
+python -B -X utf8 "$docs/verify_windows_tests.py" "$logs/regular.jsonl"
+python -B -X utf8 "$docs/verify_windows_tests.py" "$logs/race.jsonl"
+```
+
+- 分别检查两个 JSONL 的包终态、无测试文件包、失败与跳过。按 [回归定位表](regressions.csv) 的 package 和 test 精确匹配。重复引用保留各自组号。勿将子测试数、重复引用或单独补测累加为需求通过数。
+- 本批单独补测了 8 个有条件的测试，常规和竞态各一轮。`internal/agentterm` 的 `TestSSHPTY` 和 `TestForegroundOpenSSH` 需要测试专用 `sh.exe`，可用 `RAINVORA_AGENTTERM_TEST_SH` 指定。`internal/agentweb` 的 `TestNativeBrowser` 在独立桌面设置 `RAINVORA_TEST_NATIVE_WEB=1`，重复三次并检查退出。`build` 的 `TestSetupFiles` 在隔离环境设置 `RAINVORA_TEST_SETUP=1` 并传入上述 Inno 路径。`internal/agentdb` 的 `TestWindowsResourceBaseline` 使用 `RAINVORA_DB_TEST_ENGINE` 指向本批解压所得数据库引擎的绝对路径。
+- `cmd/database-engine` 的 `TestIsolatedServices` 覆盖 MySQL、MariaDB 和 PostgreSQL。按本机服务清单及已有授权确认独立测试目标，先只读核对服务版本、库名和身份。测试要求回环地址、库名以 `rainvora_test` 开头、无隧道 ID。由测试环境安全注入连接信息。记录清理前后状态，端口可达不足以判定通过。不要把原机连接信息或用户数据移到新机。
+- 原型回归可在 UI 仓库执行 `python -B -X utf8 build.py`，确认 `git diff --exit-code -- index.html`，按 [README](../../../README.md) 运行 20 个 Node 套件。原机使用 Python 3.13.9 与 Node v24.14.0。
+
+## 4　按依赖顺序继续
+
+1. 从 [需求定位表](requirements.csv) 和 [验收清单](checks.csv) 选待核行，新建运行目录，记录完整提交、包摘要、测试条件、执行过程与结论。优先检查 [交付报告的未决事项](REPORT.md#remaining)。每次改动后重新核对影响范围，不能把早期提交的录像登记为 C9 成品。
+2. 先安排独占的本机回环 `127.0.0.1:17890`，仅用于自己启动的隔离 MCP。若被占用，保留该进程，不连接该服务，先跑不依赖它的项目。用测试授权、受控 SSH 和真实 SDK 分别走 V07–V11、V15、V18，核对发现、授权、接管、结果未知、目标窗口、转发同意和退出。结束后检查自建进程、临时规则及监听均已退出。
+3. 按 [场景清单](scenes.csv) 逐个建立同一业务状态，再对照 U11。分别用 Full 解压和原位安装运行，保存全窗图、实际点击、焦点、窗口尺寸、主题、语言与缩放。优先复查有差异的场景，再做换屏、输入法及窄窗。不要为了对齐截图而去掉实际资源或强行更换用户数据。
+4. 在无旧注册的 Windows 测试用户或快照中串行安装。覆盖 Standard 不选 SSH、Standard 选 SSH、Full，依次验证安装、组件占用、选择冲突、移除、保留数据重装及退出。只调用本次安装目录内核验过的卸载器。禁止注销或覆盖已有安装。
+5. 在同一机器、同一数据规模与电源条件下重新采集基线和候选的冷启动、内存、进程树、加载、传输、组合负载和 60 分钟长测。保留异常样本与全部时间序列。不同硬件的绝对值不可直接用作回归判据。
+6. 更新演练与正式信任分别登记。正式材料由发布方在库外提供，只需已签名的资产和公开核验材料。禁止请求或上传私钥。双正式版本具备后再执行跨正式版验证。
+7. 对照任务资料包检查所有证据引用、偏差、功能回放和包摘要。使用 `tools/check.py --windows` 时传入实际证据根、`--sha` 与 `--dist`。原检查器的独立复审字段与当前豁免分开记录，不能填虚拟复审人或放宽脚本。更新报告和清单后再给出可否交付的结论。
