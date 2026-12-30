@@ -92,7 +92,13 @@ python -B -X utf8 "$docs/verify_windows_tests.py" "$logs/race.jsonl"
 6. 更新演练与正式信任分别登记。正式材料由发布方在库外提供，只需已签名的资产和公开核验材料。禁止请求或上传私钥。双正式版本具备后再执行跨正式版验证。
 7. 对照任务资料包检查所有证据引用、偏差、功能回放和包摘要。使用 `tools/check.py --windows` 时传入实际证据根、`--sha` 与 `--dist`。原检查器的独立复审字段与当前豁免分开记录，不能填虚拟复审人或放宽脚本。更新报告和清单后再给出可否交付的结论。
 
-## 5　重现原机的易错步骤
+## 5　复验已经定位的 V22 偏差
+
+[V22 对齐修补与回归测试](v22-card.patch) 在 C9 之后单列，未计入报告中的七件成品。新测试在 C9 上测得「隐藏入口」比卡片中心高 6.57 像素。给换行容器增加 `s.AlignContent(s.Center)` 后，同一测试通过。用 Go 文件覆盖方式复跑组件包，142 条测试及子测试通过，无跳过。原机还在临时 Git 索引中验证补丁应用后的两个文件与测试输入逐字节一致。该结果尚待实际成品验证。
+
+完成第 2 节原版复编后，在同一 PowerShell 会话的产品仓库新建独立工作树。先执行 `$fix = Join-Path $base 'R26-v22'` 和 `git worktree add --detach $fix $sha`，再执行 `git -C $fix apply --unidiff-zero --check "$docs/v22-card.patch"` 与 `git -C $fix apply --unidiff-zero "$docs/v22-card.patch"`。进入新工作树后运行 `go test -count=1 ./internal/components`，复测中英文、窄窗、125% 与 150% 的可见性和折行。保留 C9 目录。采用修补时按署名约定在新分支提交，重新构建、采集两种成品并更新摘要和逐项证据。
+
+## 6　重现原机的易错步骤
 
 | 范围 | 复测方法 |
 | --- | --- |

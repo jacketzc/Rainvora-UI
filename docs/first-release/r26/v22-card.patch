@@ -1,0 +1,21 @@
+--- a/internal/components/details.go
++++ b/internal/components/details.go
+@@ -100 +100 @@
+-	ui.Row().Style(s.MinHeight(69), s.Padding(10, 14), s.Gap(11), s.Align(s.Center), s.Wrap(true), s.Radius(8), s.Background(p.cardColor), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Children(func() {
++	ui.Row().Style(s.MinHeight(69), s.Padding(10, 14), s.Gap(11), s.Align(s.Center), s.Wrap(true), s.AlignContent(s.Center), s.Radius(8), s.Background(p.cardColor), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Children(func() {
+--- a/internal/components/details_test.go
++++ b/internal/components/details_test.go
+@@ -103 +103,12 @@
+-	showDetails()
++	showDetails()
++	// The component card starts after the header and the content inset.
++	dialog, ok := v.Find("Tool Center · SSH Client")
++	hide, found := v.Find("Hide shortcut")
++	if !ok || !found {
++		t.Fatal("missing component dialog or shortcut action")
++	}
++	center := hide.Y + hide.H/2
++	want := dialog.Y + 1 + 53 + 19 + 69.0/2
++	if delta := center - want; delta < -1 || delta > 1 {
++		t.Fatalf("shortcut center is %.2f pixels from the card center", delta)
++	}
