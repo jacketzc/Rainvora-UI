@@ -8,7 +8,13 @@ U1 R3、U2、U3 R1、U4 R1 及 U4 R2.1 已通过人工验收。正式产品以[�
 
 [完整任务书](docs/first-release/Rainvora-First.md) · [当前实施报告](docs/first-release/IMPLEMENTATION.md) · [验收用例索引](docs/first-release/COVERAGE.md) · [验收表模板](docs/first-release/ACCEPTANCE.md) · [18 张原型参考图](docs/first-release/visual/README.md)
 
-2026-12-28，Rainvora 0.1.0 Windows 候选的 Agent 接入已获用户确认。桌面版新增 Rainvora 授权弹窗，保留手动令牌入口。本仓库的交互原型继续保留 U4 R2.1 验收时的界面。
+2026-12-28，Rainvora 0.1.0 Windows 候选的 Agent 接入已获用户确认。桌面版新增 Rainvora 授权弹窗，保留手动令牌入口。本仓库的接入引导继续保留 U4 R2.1 验收时的界面。
+
+### 文件传输复查
+
+从四格菜单进入「SFTP 传输」。两侧可独立选中条目，文件行高 30 px。把鼠标移到 28 × 28 px 的行尾箭头，检查选中圆角和滚动条之间的间距。缩小窗口后，两栏上下排列，箭头随方向旋转。
+
+传输队列每行 56 px，首行显示文件名、状态和大小，第二行显示两端目录。悬停或点详情查看完整路径。可暂停、续传、取消和重试。重试遇到同名目标时会重新确认。标题栏可折叠队列或仅清除当前工作空间已完成的文件传输。新任务会自动展开队列，保留原来的分割比例。
 
 ## U4 R2 快速验收
 

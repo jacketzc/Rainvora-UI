@@ -166,4 +166,4 @@ function runForward(id){
  if(busy)return toast('监听端口已被占用，请更换端口')
  makeTask('forward',f.name,f.type+' · '+f.local,{tool:'ssh',forward:id,rid:f.rid})
 }
-function sshContent(t,w){return t.kind==='sftp'?sftpView(t):t.kind==='ports'?portView(t,w):terminalView(t)}
+function sshContent(t,w){return t.kind==='sftp'?sftpView(t,w):t.kind==='ports'?portView(t,w):terminalView(t)}

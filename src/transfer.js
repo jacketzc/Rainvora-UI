@@ -8,7 +8,9 @@ function xfEndpoint(t,i){
  return {rid,dir}
 }
 function xfNavigate(t,side,dir){
- t[side?'dstDir':'srcDir']=dir;t.xfFocus='';render()
+ t[side?'dstDir':'srcDir']=dir
+ if(t.xfSelected)t.xfSelected[side]=''
+ render()
  const list=activePane()?.querySelector('[data-xside="'+side+'"]')
  if(list)list.scrollTop=0
 }
@@ -37,10 +39,10 @@ function xfList(t,side){
   const action=entry.dir?'打开目录':S.settings.ssh.doubleClick==='transfer'?'传输':'编辑'
   const title=action==='编辑'&&!editableTransferName(entry.path)?'仅支持传输':'双击'+action
   const sign=entry.dir?ic('folder',16):fileMark(entry.name,16)
-  return `<tr data-xfile="${key}" data-xpath="${esc(entry.path)}" data-xdir="${+entry.dir}" class="${t.xfFocus===side+':'+entry.path?'sel':''}">
+  return `<tr data-xfile="${key}" data-xpath="${esc(entry.path)}" data-xdir="${+entry.dir}" class="${t.xfSelected?.[side]===entry.path?'sel':''}" data-a="openpath:${key}">
    <td><button class="tight xfopen" data-a="openpath:${key}" title="${title} · ${esc(entry.name)}">${sign}<span class="truncate">${esc(entry.name)}</span></button></td>
-   <td class="muted">${entry.dir?'—':xfSize(entry.size)}</td>
-   <td>${ib('transfer:'+key,arrow,'传输 '+entry.name+' 到 '+xfHost(target.rid),'xfarrow',15)}</td>
+   <td class="muted"><span>${entry.dir?'—':xfSize(entry.size)}</span></td>
+   <td>${ib('transfer:'+key,arrow,'传输 '+entry.name+' 到 '+xfHost(target.rid),'xfarrow',18)}</td>
   </tr>`
  }).join('')
  return `<table class="xftable"><thead><tr><th>名称</th><th>大小</th><th></th></tr>
@@ -74,10 +76,21 @@ function xfBrowser(t,side){
  <div class="pathbar">${ic('folder-open',14)}<span class="truncate" title="${esc(here)}">${esc(here)}</span></div>
  <div class="scroll grow xfscroll${side}" data-xside="${side}">${problem?empty('unplug','连接不可用',problem,btn('profile:ssh:'+rid,'编辑连接','','edge')):xfList(t,side)}</div></section>`
 }
-function sftpView(t){
+function xfSummary(tasks){
+ const counts=new Map()
+ for(const {state} of tasks)counts.set(state,(counts.get(state)||0)+1)
+ const labels=[uiText('共 '+tasks.length+' 项')]
+ for(const state of ['运行中','排队中','已暂停','已中断','失败','完成','已取消','已停止']){
+  if(counts.has(state))labels.push(uiText(state==='完成'?'已完成':state)+' '+counts.get(state))
+ }
+ const summary=esc(labels.join('　'))
+ return `<small class="truncate grow xfcounts" role="status" title="${summary}">${summary}</small>
+ <button type="button" class="tight xfclear" data-a="xfclear" title="清除已完成" aria-label="清除已完成" ${counts.has('完成')?'':'disabled'}>${ic('list-checks')}<span>清除已完成</span></button>`
+}
+function sftpView(t,w){
  if(!profile(t.rid))return empty('server','未选择服务器','新建 SSH 连接以查看示例文件。',btn('profile:ssh','新建连接','plus','primary'))
  const cross=!!t.srcRid
- const tasks=localTasks().filter(r=>r.kind==='file')
+ const tasks=localTasks(w).filter(r=>r.kind==='file'),closed=t.xfCollapsed
  return `<div class="toptools xfbar">
  ${segment('xfmode',[['normal','本地与远程'],['relay','跨服务器']],cross?'relay':'normal')}
  <span class="xfmethod muted">${cross?'经 Rainvora 中转':'SFTP'}</span>${spacer}
@@ -86,9 +99,12 @@ function sftpView(t){
  ${ib('tasks','list-checks','全部任务')}</div>
  <div class="col grow xfsplit" style="--xf-dir:${t.xfRatio||75}%">
  <div class="row grow ftpbody xfer">${xfBrowser(t,0)}${xfBrowser(t,1)}</div>
- <div role="separator" tabindex="0" class="xfdivider" aria-label="目录区域高度" aria-orientation="horizontal" aria-valuemin="25" aria-valuemax="90" aria-valuenow="${t.xfRatio||75}" title="上下拖动调整高度 · 双击恢复初始比例"></div>
- <div class="ftptasks scroll xfqueue"><div class="between"><b>传输队列</b><small>${cross?'两端无需互通':'离线示例'}</small></div>
- ${tasks.length?tasks.map(r=>fileTaskRow(r)).join(''):'<div class="xfempty">点击行尾箭头传输文件或目录</div>'}</div></div>`
+ <div role="separator" tabindex="0" class="xfdivider" aria-label="目录区域高度" aria-orientation="horizontal" aria-valuemin="25" aria-valuemax="90" aria-valuenow="${t.xfRatio||75}" title="上下拖动调整高度 · 双击恢复初始比例" ${closed?'hidden':''}></div>
+ <section class="col xfqueue${closed?' folded':''}"><div class="row xfhead"><b>传输队列</b>
+ <div class="row grow xfsummary">${xfSummary(tasks)}</div>
+ ${ib('xftoggle',closed?'chevron-up':'chevron-down',closed?'展开传输队列':'折叠传输队列','',16,'aria-expanded="'+!closed+'" aria-controls="xfjobs-'+t.id+'"')}</div>
+ <div class="scroll grow xfjobs" id="xfjobs-${t.id}" ${closed?'hidden':''}>
+ ${tasks.length?tasks.map(r=>fileTaskRow(r)).join(''):'<div class="xfempty">点击行尾箭头传输文件或目录</div>'}</div></section></div>`
 }
 // The saved ratio belongs to this transfer tab, including when it is placed in a split.
 function xfRatio(handle,value){
@@ -133,8 +149,9 @@ function xfSelect(t,side,index,open,twice=false){
  const {rid,dir}=xfEndpoint(t,side),entry=fileEntries(rid,dir)[index]
  if(!entry)return
  if(!open){
-  t.xfFocus=side+':'+entry.path
-  $$('[data-xfile]',activePane()||document).forEach(n=>n.classList.toggle('sel',n.dataset.xfile===side+':'+index))
+  t.xfSelected??=[]
+  t.xfSelected[side]=entry.path
+  $$('[data-xside="'+side+'"] [data-xfile]',activePane()||document).forEach(n=>n.classList.toggle('sel',n.dataset.xfile===side+':'+index))
   return
  }
  if(entry.dir)return xfNavigate(t,side,entry.path)
@@ -220,7 +237,7 @@ function xfPublish(r){
  }
  r.progress=100;r.state='完成';xfRefresh(r)
 }
-function xfEnqueue(job,overwrite=false){
+function xfEnqueue(job,overwrite=false,retry=null){
  const {srcRid,dstRid,srcPath,dstPath,tokenId}=job
  if(srcRid===dstRid||!validSamplePath(dstPath))return toast('请检查传输方向和目标名称')
  const reason=xfPermission(job)
@@ -238,9 +255,9 @@ function xfEnqueue(job,overwrite=false){
   onConfirm=how=>{
    if(how==='overwrite'){
     if(current.dir||source.dir||driveVersion(dstRid,dstPath)!==version)return toast('目标已更改，请重新确认')
-    return xfEnqueue({...job,original:version},true)
+    return xfEnqueue({...job,original:version},true,retry)
    }
-   askText('另存为','新名称',copy,v=>!xfValidName(v)?toast('名称无效'):xfEnqueue({...job,dstPath:pathJoin(parentPath(dstPath),v)}))
+   askText('另存为','新名称',copy,v=>!xfValidName(v)?toast('名称无效'):xfEnqueue({...job,dstPath:pathJoin(parentPath(dstPath),v)},false,retry))
   }
   const canReplace=!source.dir&&!current.dir
   const target=xfHost(dstRid)+' · '+fullName(dstRid,dstPath)
@@ -252,23 +269,50 @@ function xfEnqueue(job,overwrite=false){
  const data={...job,tool:'ssh',manifest,hosts,overwrite,bytes:manifest.reduce((n,e)=>n+(e.dir?0:e.size),0),state:xfHasSlot(job)?'运行中':'排队中'}
  const check=xfCheck(data);if(check)return toast(check)
  dismiss()
- const task=makeTask('file',dstPath.split('/').pop(),xfHost(srcRid)+' → '+xfHost(dstRid),data)
+ const tab=active(),name=leafName(dstPath),desc=xfHost(srcRid)+' → '+xfHost(dstRid)
+ if(tab?.kind==='sftp')tab.xfCollapsed=false
+ let task
+ if(retry){
+  task=Object.assign(retry,data,{name,desc,time:now(),progress:0})
+  delete task.reason
+  if(!overwrite)delete task.original
+  S.tasks=[task,...S.tasks.filter(t=>t!==task)]
+  render()
+ }else task=makeTask('file',name,desc,data)
+ const jobs=activePane()?.querySelector('.xfjobs')
+ if(jobs)jobs.scrollTop=0
  if(tokenId)xfAgentDialog(tokenId,job)
  return task
 }
 
 // Task controls stay available after closing the transfer tab.
+function xfRoute(r){
+ const parts=[[r.srcRid,r.srcPath],[r.dstRid,r.dstPath]].map(([rid,path])=>{
+  const host=rid?xfHost(rid):uiText('本地')
+  const dir=fullName(rid,parentPath(path))
+  const label=host+' · '+(rid?'…/':'')+leafName(dir)
+  return {label,full:host+' · '+fullName(rid,path)}
+ })
+ return {title:parts.map(p=>esc(p.full)).join(' → '),line:parts.map(p=>`<span class="truncate" data-user>${esc(p.label)}</span>`).join('<span>→</span>')}
+}
 function fileTaskRow(r,actor=''){
  const key=r.id+(actor?':'+actor:''),resume=['已暂停','已中断'].includes(r.state)
- const show=running(r),subtitle=(r.tokenId?'Agent · ':'')+r.desc+' · '+xfSize(r.bytes)
+ const show=running(r),progress=show&&r.state!=='排队中',failed=r.state==='失败'
+ const route=xfRoute(r),direction=r.srcRid?(r.dstRid?'arrow-right':'arrow-down'):'arrow-up'
+ const label=({'运行中':'传输中','完成':'已完成','失败':'传输失败'})[r.state]||r.state
+ const tone=r.state==='完成'?'done':failed?'failed':resume?'paused':r.state==='运行中'?'active':''
  const controls=show?(
   (resume||r.state==='运行中'?ib('pause:'+key,resume?'play':'pause',resume?'续传':'暂停'):'')+ib('stop:'+key,'square','取消传输')
- ):actor?'':ib('rmtask:'+key,'x','移除记录')
- return `<div class="item xfjob" data-task="${r.id}" data-actor="${actor}">
- <div class="col grow"><span class="truncate" title="${esc(r.name)}">${esc(r.name)}</span><small class="truncate">${esc(subtitle)}</small>
- ${show?'<progress max="100" value="'+r.progress+'"></progress>':''}</div>
- <small class="xfstate ${r.state==='运行中'?'green':''}">${r.state}${show?' <span data-xprogress>'+r.progress+'%</span>':''}</small>
- <div class="bar">${ib('taskdetail:'+key,'eye','查看任务')}${controls}</div></div>`
+ ):(failed?ib('xfretry:'+key,'rotate-ccw','重试'):'')+(actor?'':ib('rmtask:'+key,'x','移除记录'))
+ return `<div class="xfjob ${tone}" data-task="${r.id}" data-actor="${actor}">
+ ${ic(direction,19)}
+ <div class="grow xfbody" title="${route.title}">
+ <div class="row xftop"><span class="grow truncate" data-user>${esc(r.name)}</span>
+ <small class="xfstate">${label}${progress?' <span data-xprogress>'+r.progress+'%</span>':''}</small>
+ <small class="xfsize">${xfSize(r.bytes)}</small></div>
+ <small class="row xfroute">${r.tokenId?'<span>Agent ·</span>':''}${route.line}</small>
+ ${progress?'<progress aria-label="'+esc(r.name)+'" max="100" value="'+r.progress+'"></progress>':''}</div>
+ <div class="bar">${ib('taskdetail:'+key,'info','查看任务')}${controls}</div></div>`
 }
 function xfDetail(r,actor){
  const token=S.mcp.tokens.find(t=>t.id===r.tokenId)
@@ -285,6 +329,13 @@ function xfDetail(r,actor){
 function xfControl(action,r,actor=''){
  if(actor!==String(D?.xfToken||'')||(actor?actor!==r.tokenId||!activeToken(actor)||!mcpTools().includes('sftp_transfer'):!localTasks().includes(r)))return toast('该任务不可用')
  if(action==='taskdetail')return xfDetail(r,actor)
+ if(action==='xfretry'&&r.state==='失败'){
+  // Recheck the original endpoints, then request a fresh manifest and overwrite decision.
+  const issue=xfPermission(r)
+  if(issue)return toast(issue)
+  const {srcRid,dstRid,srcPath,dstPath,tokenId,mode,srcTab,dstTab}=r
+  return xfEnqueue({srcRid,dstRid,srcPath,dstPath,tokenId,mode,srcTab,dstTab},false,r)
+ }
  if(action==='rmtask'&&!actor&&!running(r)){
   S.tasks=S.tasks.filter(x=>x!==r)
   if(D?.form==='xfdetail')dismiss()
@@ -329,6 +380,10 @@ function transferTick(){
    redraw=true
    if(D?.form==='xfdetail'&&D.xfTask===r.id)xfDetail(r,D.xfToken)
   }
+ }
+ if(redraw)for(const head of $$('.xfsummary')){
+  const {w}=ctx({target:head})
+  head.innerHTML=xfSummary(localTasks(w).filter(t=>t.kind==='file'))
  }
  if(changed)persist()
  return redraw
@@ -389,7 +444,7 @@ function transferChange(key,v,el){
  return true
 }
 function transferAction(a,b,c,el,ev){
- if(['pause','stop','taskdetail','rmtask','xfbreak'].includes(a)){
+ if(['pause','stop','taskdetail','rmtask','xfbreak','xfretry'].includes(a)){
   const task=S.tasks.find(t=>t.id===b)
   if(task?.kind!=='file')return false
   xfControl(a,task,c)
@@ -399,7 +454,15 @@ function transferAction(a,b,c,el,ev){
  if(a==='mcpTransfer')xfAgentDialog(b||$('#modal [name="tokenId"]')?.value)
  else if(a==='xfconflict'){const fn=onConfirm;dismiss();fn?.(b)}
  else if(t?.kind!=='sftp')return false
- else if(a==='xfmode'){
+ else if(a==='xftoggle'){
+  t.xfCollapsed=!t.xfCollapsed
+  render()
+  activePane()?.querySelector('[data-a=xftoggle]')?.focus({preventScroll:true})
+ }else if(a==='xfclear'){
+  const wid=rootId()
+  S.tasks=S.tasks.filter(task=>task.wid!==wid||task.kind!=='file'||task.state!=='完成')
+  render()
+ }else if(a==='xfmode'){
   const other=S.profiles.find(p=>p.tool==='ssh'&&p.id!==t.rid)
   if(b==='relay'&&!other)toast('请先添加另一台 SSH 服务器')
   else if((b==='relay')!==!!t.srcRid)xfSetHost(t,0,b==='relay'?other.id:'')
@@ -411,7 +474,7 @@ function transferAction(a,b,c,el,ev){
  else if(a==='openpath'||a==='xfopen')xfSelect(t,+b,+c,a==='xfopen'||!ev?.detail||ev.detail===2,a==='openpath'&&ev?.detail===2)
  else if(a==='transfer'){
   const {rid,dir}=xfEndpoint(t,+b),entry=fileEntries(rid,dir)[+c]
-  if(entry)xfSend(t,+b,entry)
+  if(entry){xfSelect(t,+b,+c,false);xfSend(t,+b,entry)}
  }else return false
  return true
 }
